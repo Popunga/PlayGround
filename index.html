@@ -42,51 +42,54 @@ const trunkMat=new three.MeshStandardMaterial({color:0x5a3d27}),leafMat=new thre
 // mountains in distance
 for(let i=0;i<40;i++){const a=i/40*Math.PI*2,r=410+Math.random()*40,x=Math.cos(a)*r,z=Math.sin(a)*r,h=55+Math.random()*45;const mountain=new three.Mesh(new three.ConeGeometry(45+Math.random()*25,h,5),new three.MeshStandardMaterial({color:0x73866a,roughness:1,flatShading:true}));mountain.position.set(x,terrainHeight(x,z)+h*.35,z);scene.add(mountain)}
 
-// Corrected primitive red sports car. All body sections are closed, level, and proportioned.
+// Completely rebuilt player car: low sculpted grand-tourer, primitive-only geometry.
 const wheels=[];
 const car=new three.Group();
-const paint=new three.MeshStandardMaterial({color:0xe21a2c,metalness:.38,roughness:.25});
-const paintDark=new three.MeshStandardMaterial({color:0x8f101b,metalness:.25,roughness:.32});
-const dark=new three.MeshStandardMaterial({color:0x17191c,metalness:.2,roughness:.55});
-const glass=new three.MeshStandardMaterial({color:0x1d3443,metalness:.3,roughness:.16});
-const rubber=new three.MeshStandardMaterial({color:0x151616,roughness:.88});
-const alloy=new three.MeshStandardMaterial({color:0xcbd2d4,metalness:.82,roughness:.18});
-const light=new three.MeshStandardMaterial({color:0xfff3b7,emissive:0xffdc72,emissiveIntensity:.9});
-const tail=new three.MeshStandardMaterial({color:0xff2020,emissive:0xc80000,emissiveIntensity:.8});
+const paint=new three.MeshStandardMaterial({color:0xe21a2c,metalness:.48,roughness:.20,envMapIntensity:1.15});
+const paintDark=new three.MeshStandardMaterial({color:0x8e0c18,metalness:.35,roughness:.28});
+const carbon=new three.MeshStandardMaterial({color:0x111418,metalness:.35,roughness:.38});
+const glass=new three.MeshStandardMaterial({color:0x102b3a,metalness:.25,roughness:.10,transparent:true,opacity:.92});
+const rubber=new three.MeshStandardMaterial({color:0x101212,roughness:.86});
+const alloy=new three.MeshStandardMaterial({color:0xdde3e5,metalness:.88,roughness:.16});
+const headlight=new three.MeshStandardMaterial({color:0xfff9cf,emissive:0xffe7a0,emissiveIntensity:1.5});
+const taillight=new three.MeshStandardMaterial({color:0xff1717,emissive:0xe00000,emissiveIntensity:1.1});
 function cmesh(geometry,material,x,y,z,rx=0,ry=0,rz=0){const m=new three.Mesh(geometry,material);m.position.set(x,y,z);m.rotation.set(rx,ry,rz);m.castShadow=true;m.receiveShadow=true;car.add(m);return m}
 function cbox(material,x,y,z,sx,sy,sz,rx=0,ry=0,rz=0){return cmesh(new three.BoxGeometry(sx,sy,sz),material,x,y,z,rx,ry,rz)}
-// Lower chassis and long, low main body shell.
-cbox(dark,0,.48,0,2.56,.18,5.40);
-cbox(paint,0,.82,0,2.50,.52,5.10);
-cbox(paint,0,.56,-2.55,2.56,.18,.48,-.04,0,0);
-cbox(paint,0,.56,2.55,2.56,.18,.48,.04,0,0);
-// Hood slopes down toward the nose; rear deck stays flatter.
-cbox(paint,0,1.12,-1.62,2.30,.20,1.65,-.11,0,0);
-cbox(paint,0,1.12,1.55,2.26,.24,1.48,.04,0,0);
-// Compact nose and rear bumper lips create a clear front/rear silhouette.
-cbox(paint,0,.82,-2.48,2.34,.50,.58,.10,0,0);
-cbox(dark,0,.70,-2.82,1.72,.16,.10);
-cbox(paintDark,0,.66,2.78,2.30,.28,.18);
-// Cabin with swept windshield and rear glass.
-cbox(glass,0,1.48,-.18,1.82,.68,1.48);
-cbox(paint,0,1.91,-.18,1.90,.14,1.54);
-cbox(glass,0,1.50,-1.02,1.68,.58,.10,-.43,0,0);
-cbox(glass,0,1.50,.66,1.68,.58,.10,.43,0,0);
+// Chassis, pinched nose, haunches and full-width bumpers.
+cbox(carbon,0,.42,0,2.72,.22,5.72);
+cbox(paint,0,.78,0,2.62,.64,5.18);
+cbox(paint,0,.94,-1.58,2.50,.34,1.88,-.10,0,0);
+cbox(paint,0,.94,1.58,2.48,.34,1.52,.06,0,0);
+cbox(paint,0,.82,-2.43,2.38,.56,.72,.12,0,0);
+cbox(paintDark,0,.65,2.68,2.52,.34,.42);
+cbox(carbon,0,.58,-2.86,1.86,.16,.16);
+cbox(carbon,0,.58,2.86,1.96,.16,.16);
 for(const s of [-1,1]){
- cbox(paint,s*1.03,1.34,-.18,.12,.13,1.58);
- cbox(glass,s*.94,1.49,-.22,.10,.52,1.28);
- cbox(paint,s*1.23,1.50,-.78,.24,.16,.34);
- cbox(dark,s*1.28,.69,-.04,.12,.22,4.18);
- cbox(paint,s*1.10,1.04,-1.74,.38,.14,1.04);
- cbox(light,s*.78,1.00,-2.82,.66,.18,.10);
- cbox(tail,s*.78,.94,2.82,.66,.18,.10);
+ cbox(paint,s*1.30,.82,-.05,.44,.70,3.82,.02,0,0);
+ cbox(paint,s*1.15,1.14,-1.55,.28,.16,1.22,-.12,0,0);
+ cbox(paint,s*1.15,1.13,1.55,.28,.18,1.05,.08,0,0);
+ cbox(headlight,s*.78,.98,-2.88,.72,.16,.12);
+ cbox(taillight,s*.80,.92,2.89,.68,.18,.12);
+ cbox(carbon,s*1.34,.38,-1.68,.16,.22,.68);
+ cbox(carbon,s*1.34,.38,1.68,.16,.22,.68);
 }
-// Simple wheels with visible hubs.
-for(const s of [-1,1])for(const z of [-1.72,1.72]){
- const wheel=new three.Group();wheel.position.set(s*1.36,.58,z);
- const tire=new three.Mesh(new three.CylinderGeometry(.52,.52,.38,16),rubber);tire.rotation.z=Math.PI/2;tire.castShadow=true;wheel.add(tire);
- const rim=new three.Mesh(new three.CylinderGeometry(.32,.32,.405,12),alloy);rim.rotation.z=Math.PI/2;wheel.add(rim);
- const hub=new three.Mesh(new three.CylinderGeometry(.11,.11,.42,10),dark);hub.rotation.z=Math.PI/2;wheel.add(hub);
+// Sculpted glass cabin and roof rails.
+cbox(glass,0,1.50,-.42,1.88,.66,1.48,-.12,0,0);
+cbox(glass,0,1.50,.70,1.88,.66,1.12,.16,0,0);
+cbox(paint,0,2.02,.08,1.96,.16,1.46);
+cbox(paint,-1.03,1.63,-.05,.12,.86,1.76,-.04,0,.08);
+cbox(paint,1.03,1.63,-.05,.12,.86,1.76,-.04,0,-.08);
+// Mirrors, exhaust, small antenna and rear spoiler.
+for(const s of [-1,1]){cbox(carbon,s*1.20,1.52,-.58,.38,.18,.24,0,0,s*.12)}
+cbox(carbon,0,1.24,2.38,1.76,.10,.30);
+cbox(carbon,-.42,.54,2.93,.16,.10,.20);cbox(carbon,.42,.54,2.93,.16,.10,.20);
+cmesh(new three.CylinderGeometry(.025,.025,.18,8),carbon,0,2.10,-.72,.25,0,0);
+// Deep wheels with alloy rims, brake hubs and arch spoilers.
+for(const s of [-1,1])for(const z of [-1.82,1.82]){
+ const wheel=new three.Group();wheel.position.set(s*1.38,.58,z);
+ const tire=new three.Mesh(new three.CylinderGeometry(.62,.62,.42,20),rubber);tire.rotation.z=Math.PI/2;tire.castShadow=true;wheel.add(tire);
+ const rim=new three.Mesh(new three.CylinderGeometry(.40,.40,.445,16),alloy);rim.rotation.z=Math.PI/2;wheel.add(rim);
+ const hub=new three.Mesh(new three.CylinderGeometry(.12,.12,.46,12),carbon);hub.rotation.z=Math.PI/2;wheel.add(hub);
  car.add(wheel);wheels.push(wheel);
 }
 scene.add(car);car.position.set(0,.02,25);car.rotation.y=0;
@@ -113,19 +116,55 @@ function createPedestrian(x,z){const g=new three.Group();g.userData.walkPhase=Ma
  g.userData.limbs={leftArm,rightArm,leftLeg,rightLeg};g.position.set(x,terrainHeight(x,z),z);g.rotation.y=g.userData.heading;scene.add(g);pedestrians.push(g)}
 for(let i=0;i<20;i++){let x,z;do{x=(Math.random()*680-340);z=(Math.random()*680-340)}while(Math.hypot(x-car.position.x,z-car.position.z)<45);createPedestrian(x,z)}
 
-// On impact, detach the exact six visual parts and give each one real velocity and tumbling.
+// On impact, detach exactly six visual parts and launch them with the car's real velocity.
 function createRagdoll(pedestrian,impactX,impactZ){const origin=pedestrian.position.clone();const heading=pedestrian.rotation.y;const skin=pedestrian.userData.skin,shirt=pedestrian.userData.shirt;scene.remove(pedestrian);pedestrians.splice(pedestrians.indexOf(pedestrian),1);
  const pieces=[];
- function make(geometry,mat,localX,localY,localZ,rotY=heading){const m=new three.Mesh(geometry,mat);m.position.set(origin.x+Math.cos(heading)*localX-Math.sin(heading)*localZ,origin.y+localY,origin.z+Math.sin(heading)*localX+Math.cos(heading)*localZ);m.rotation.y=rotY;m.castShadow=true;m.receiveShadow=true;scene.add(m);pieces.push(m);return m}
+ function make(geometry,mat,localX,localY,localZ,rotY=heading){const m=new three.Mesh(geometry,mat);m.position.set(origin.x+Math.cos(heading)*localX-Math.sin(heading)*localZ,origin.y+localY,origin.z+Math.sin(heading)*localX+Math.cos(heading)*localZ);m.rotation.set((Math.random()-.5)*.3,rotY,(Math.random()-.5)*.3);m.castShadow=true;m.receiveShadow=true;scene.add(m);pieces.push(m);return m}
  make(new three.SphereGeometry(.29,12,8),skin,0,2.12,0);
  make(new three.BoxGeometry(.72,.88,.38),shirt,0,1.43,0);
  make(new three.BoxGeometry(.18,.78,.18),skin,-.50,1.43,0);
  make(new three.BoxGeometry(.18,.78,.18),skin,.50,1.43,0);
  make(new three.BoxGeometry(.24,.78,.26),npcPants,-.20,.62,0);
  make(new three.BoxGeometry(.24,.78,.26),npcPants,.20,.62,0);
- const impact=new three.Vector3(impactX,0,impactZ);if(impact.length()<.1)impact.set(Math.sin(heading),0,Math.cos(heading));impact.normalize();
- for(const p of pieces){p.userData.velocity=new three.Vector3(impact.x*(7+Math.abs(speed)*.32)+(Math.random()-.5)*3,5+Math.random()*5,impact.z*(7+Math.abs(speed)*.32)+(Math.random()-.5)*3);p.userData.spin=new three.Vector3((Math.random()-.5)*12,(Math.random()-.5)*10,(Math.random()-.5)*12)}
+ const carForward=new three.Vector3(-Math.sin(car.rotation.y),0,-Math.cos(car.rotation.y));
+ let impact=new three.Vector3(impactX,0,impactZ);if(impact.length()<.1)impact=carForward.clone();impact.normalize();
+ const dot=impact.dot(carForward);
+ if(dot<.15)impact.lerp(carForward,.72).normalize();
+ const launch=Math.max(7,Math.abs(speed)*.75);
+ pieces.forEach((p,i)=>{
+  const sideways=new three.Vector3(-impact.z,0,impact.x);
+  const offset=(i===2?-1:i===3?1:i===4?-1:i===5?1:0);
+  p.userData.velocity=new three.Vector3(impact.x*launch+sideways.x*(2+Math.random()*2)*offset+(Math.random()-.5)*1.8,4.8+Math.random()*5.2,impact.z*launch+sideways.z*(2+Math.random()*2)*offset+(Math.random()-.5)*1.8);
+  p.userData.spin=new three.Vector3((Math.random()-.5)*18,(Math.random()-.5)*16,(Math.random()-.5)*18);
+  p.userData.bounce=i<2?2:1;
+ });
  ragdolls.push({pieces,age:0})}
+// Exactly 56 distinct NPC traffic colors, each rendered as an independent primitive car.
+const npcCars=[];
+const trafficBlack=new three.MeshStandardMaterial({color:0x17191c,roughness:.78});
+const trafficGlass=new three.MeshStandardMaterial({color:0x18323f,metalness:.25,roughness:.12});
+function trafficColor(index){const hue=index/56;const sat=.62+((index*7)%5)*.07;const lit=.38+((index*11)%8)*.025;return new three.MeshStandardMaterial({color:new three.Color().setHSL(hue,sat,lit),metalness:.38,roughness:.24})}
+function createNPCCar(index){
+ const g=new three.Group();const paint=trafficColor(index);
+ function body(g,geo,mat,x,y,z,ry=0){const m=new three.Mesh(geo,mat);m.position.set(x,y,z);m.rotation.y=ry;m.castShadow=true;m.receiveShadow=true;g.add(m);return m}
+ body(g,new three.BoxGeometry(2.20,.48,4.20),paint,0,.78,0);
+ body(g,new three.BoxGeometry(2.05,.38,2.15),paint,0,1.18,-.15);
+ body(g,new three.BoxGeometry(1.72,.48,1.18),trafficGlass,0,1.49,-.18);
+ body(g,new three.BoxGeometry(2.20,.16,.18),trafficBlack,0,.52,-2.08);
+ body(g,new three.BoxGeometry(2.20,.16,.18),trafficBlack,0,.52,2.08);
+ for(const sx of [-1,1])for(const sz of [-1.45,1.45]){
+  const w=new three.Mesh(new three.CylinderGeometry(.48,.48,.30,12),trafficBlack);w.position.set(sx*1.12,.48,sz);w.rotation.z=Math.PI/2;w.castShadow=true;g.add(w);
+ }
+ const route=index%4,reverse=(index%3===0),speed=5+((index*17)%9)*.28;
+ let x,z,heading;
+ if(route===0){x=-360+index*12.5;z=-6+(index%4)*2.8;heading=reverse?Math.PI:0}
+ else if(route===1){x=360-index*12.25;z=-70+(index%5)*3.2;heading=reverse?0:Math.PI}
+ else if(route===2){x=-18+(index%5)*3.2;z=-360+index*12.2;heading=reverse?Math.PI/2:-Math.PI/2}
+ else{x=80+(index%6)*3.1;z=360-index*12.1;heading=reverse?-Math.PI/2:Math.PI/2}
+ g.position.set(x,terrainHeight(x,z)+.02,z);g.rotation.y=heading;g.userData={route,reverse,speed};scene.add(g);npcCars.push(g)
+}
+for(let i=0;i<56;i++)createNPCCar(i);
+
 addEventListener('keydown',e=>{keys[e.key]=true;if(['ArrowUp','ArrowDown','ArrowLeft','ArrowRight',' '].includes(e.key))e.preventDefault();});addEventListener('keyup',e=>keys[e.key]=false);addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight)});
 for(const b of document.querySelectorAll('.btn')){const k=b.dataset.key;const set=(v)=>{keys[k]=v;b.classList.toggle('active',v)};b.addEventListener('pointerdown',e=>{e.preventDefault();set(true);b.setPointerCapture(e.pointerId)});b.addEventListener('pointerup',()=>set(false));b.addEventListener('pointercancel',()=>set(false))}
 const joystick=document.getElementById('joystick'),stick=document.getElementById('stick');
@@ -146,9 +185,15 @@ let last=performance.now();function animate(now){requestAnimationFrame(animate);
   if(Math.abs(p.position.x)>365||Math.abs(p.position.z)>365)p.userData.heading+=Math.PI;p.position.x=Math.max(-400,Math.min(400,p.position.x));p.position.z=Math.max(-400,Math.min(400,p.position.z));p.position.y=terrainHeight(p.position.x,p.position.z);
   p.userData.walkPhase+=dt*8;const limb=p.userData.limbs;limb.leftLeg.rotation.x=Math.sin(p.userData.walkPhase)*.72;limb.rightLeg.rotation.x=-Math.sin(p.userData.walkPhase)*.72;limb.leftArm.rotation.x=-Math.sin(p.userData.walkPhase)*.58;limb.rightArm.rotation.x=Math.sin(p.userData.walkPhase)*.58;
   const dx=p.position.x-car.position.x,dz=p.position.z-car.position.z;if(Math.hypot(dx,dz)<2.15&&Math.abs(speed)>1.2){createRagdoll(p,dx,dz)} }
- // Ragdolls receive ballistic velocity, tumble, bounce once, and settle on the ground.
- for(let r=ragdolls.length-1;r>=0;r--){const rd=ragdolls[r];rd.age+=dt;for(const p of rd.pieces){const v=p.userData.velocity;p.position.x+=v.x*dt;p.position.z+=v.z*dt;p.position.y+=v.y*dt;v.y-=15*dt;p.rotation.x+=p.userData.spin.x*dt;p.rotation.y+=p.userData.spin.y*dt;p.rotation.z+=p.userData.spin.z*dt;
-   const floor=terrainHeight(p.position.x,p.position.z)+.10;if(p.position.y<floor){p.position.y=floor;if(rd.age<4)v.y=Math.abs(v.y)*.22;else v.y=0;v.x*=.78;v.z*=.78;p.userData.spin.multiplyScalar(.82)}}}
+ // NPC traffic follows independent long-axis routes and wraps at the world boundary.
+ for(const c of npcCars){const u=c.userData;if(u.route===0)c.position.x+=u.speed*dt*(u.reverse?-1:1);else if(u.route===1)c.position.x-=u.speed*dt*(u.reverse?-1:1);else if(u.route===2)c.position.z+=u.speed*dt*(u.reverse?-1:1);else c.position.z-=u.speed*dt*(u.reverse?-1:1);
+  if(u.route===0||u.route===1){if(c.position.x>400)c.position.x=-400;if(c.position.x<-400)c.position.x=400}else{if(c.position.z>400)c.position.z=-400;if(c.position.z<-400)c.position.z=400}
+  c.position.y=terrainHeight(c.position.x,c.position.z)+.02}
+ // Ragdolls receive independent ballistic velocity, tumbling, damped bouncing and settling.
+ for(let r=ragdolls.length-1;r>=0;r--){const rd=ragdolls[r];rd.age+=dt;for(const p of rd.pieces){const v=p.userData.velocity;p.position.x+=v.x*dt;p.position.z+=v.z*dt;p.position.y+=v.y*dt;v.y-=18*dt;p.rotation.x+=p.userData.spin.x*dt;p.rotation.y+=p.userData.spin.y*dt;p.rotation.z+=p.userData.spin.z*dt;
+   const floor=terrainHeight(p.position.x,p.position.z)+.10;if(p.position.y<floor){p.position.y=floor;if(p.userData.bounce>0&&rd.age<4&&Math.abs(v.y)>2.2){v.y=Math.abs(v.y)*.30;p.userData.bounce--}else v.y=0;v.x*=Math.pow(.70,dt*12);v.z*=Math.pow(.70,dt*12);p.userData.spin.multiplyScalar(Math.pow(.62,dt*12))}else{v.x*=Math.pow(.995,dt*60);v.z*=Math.pow(.995,dt*60)}
+   if(rd.age>12){v.set(0,0,0);p.userData.spin.multiplyScalar(.1)}}
+  if(rd.age>18){for(const p of rd.pieces)scene.remove(p);ragdolls.splice(r,1)}}
 const angle=heading+Math.PI+cameraYaw;const distance=17*Math.cos(cameraPitch),height=9+distance*Math.sin(cameraPitch*.7);const camTarget=new three.Vector3(car.position.x-Math.sin(angle)*distance,car.position.y+height,car.position.z-Math.cos(angle)*distance);camera.position.lerp(camTarget,.09);camera.lookAt(car.position.x,car.position.y+2,car.position.z);drawMap();renderer.render(scene,camera)}
 function format(ms){const s=ms/1000,m=Math.floor(s/60),sec=(s%60).toFixed(1).padStart(4,'0');return m+':'+sec}requestAnimationFrame(animate);
 </script>
