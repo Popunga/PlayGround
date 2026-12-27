@@ -48,20 +48,29 @@ for(let x=-140;x<=140;x+=48)for(let z=-140;z<=140;z+=48){if(Math.abs(x)<30&&Math
 for(let axis=0;axis<2;axis++)for(let p=-144;p<=144;p+=48)for(let q=-120;q<=120;q+=48){let x=axis===0?p+10.8:q,z=axis===0?q:p+10.8;if(Math.hypot(x,z)<21)continue;cube(scene,boxGeo,lampMat,[x,3.4,z],[.22,6.8,.22]);cube(scene,boxGeo,lampMat,[x+.45,6.55,z],[1,.18,.22]);cube(scene,boxGeo,bulbMat,[x+.89,6.42,z],[.28,.22,.3]);}
 // Cars are assembled from separate solid parts, so impacts produce an honest-looking parts scatter.
 const carPalette=[0xb9c6c5,0x3e87a1,0xc6583e,0xd3ae56,0x68875f,0x7e6c9a,0xe3e2d7];
-function buildCar(color=0x11b9b3,player=false){let root=new THREE.Group();let paint=mat(color,.2,.78),paintDark=mat(new THREE.Color(color).multiplyScalar(.68),.25,.72),rubber=tireMat;
+function buildCar(color=0x11b9b3,player=false){let root=new THREE.Group();
+ const base=new THREE.Color(color),paint=mat(color,.18,.82),paintDark=mat(base.clone().multiplyScalar(.58),.24,.78),paintLight=mat(base.clone().multiplyScalar(1.18),.16,.75),rubber=tireMat;
  const parts=[];function part(geo,m,p,s,r){let o=cube(root,geo,m,p,s,r);parts.push(o);return o;}
- part(boxGeo,paint,[0,.65,0],[2.08,.54,4.15]);part(boxGeo,paintDark,[0,.53,-.05],[1.94,.25,3.75]);part(boxGeo,paint,[0,1.13,-.28],[1.72,.69,2.02]);
- let roof=part(boxGeo,paint,[0,1.53,-.38],[1.55,.15,1.52]);roof.rotation.z=-.015;
- part(boxGeo,darkGlass,[0,1.15,.78],[1.53,.48,.075],[-.28,0,0]);part(boxGeo,darkGlass,[0,1.15,-1.18],[1.53,.48,.075],[.28,0,0]);
- for(let side of [-1,1]){part(boxGeo,darkGlass,[side*.86,1.15,-.38],[.075,.46,1.35]);part(boxGeo,paintDark,[side*1.04,1.04,-.36],[.045,.08,1.43]);part(boxGeo,chrome,[side*1.046,.77,-.05],[.035,.07,.62]);}
- // hood, trunk, front and rear bumpers, mirrors, lights
- part(boxGeo,paint,[0,.88,1.37],[1.86,.16,1.12]);part(boxGeo,paint,[0,.88,-1.62],[1.84,.16,.72]);part(boxGeo,chrome,[0,.51,2.09],[2.03,.18,.15]);part(boxGeo,paintDark,[0,.71,2.1],[1.8,.13,.06]);part(boxGeo,chrome,[0,.51,-2.08],[2.03,.18,.15]);
- for(let side of [-1,1]){part(boxGeo,side<0?mat(0xf8edc6,.22,.18):mat(0xf9664d,.25,.2),[side*.72,.78,2.105],[.38,.23,.05]);part(boxGeo,mat(0xff3941,.24,.2),[side*.72,.78,-2.105],[.38,.2,.05]);part(boxGeo,paintDark,[side*1.12,1.19,-.95],[.25,.11,.2]);}
- // wheels use individual groups so each can spin and detach
- const wheels=[];for(let side of [-1,1])for(let axle of [-1,1]){let wg=new THREE.Group();wg.position.set(side*.99,.44,axle*1.32);root.add(wg);const tire=cube(wg,cylGeo,rubber,[0,0,0],[.67,.32,.67],[0,0,Math.PI/2]);tire.castShadow=true;const rim=cube(wg,cylGeo,chrome,[0,0,0],[.38,.34,.38],[0,0,Math.PI/2]);const hub=cube(wg,cylGeo,paintDark,[0,0,0],[.2,.36,.2],[0,0,Math.PI/2]);wheels.push(wg);parts.push(wg);}
- // mirrors, side skirts and grille bring close-range detail
- part(boxGeo,paintDark,[0,.67,2.13],[.56,.11,.035]);for(let i=-2;i<=2;i++)part(boxGeo,chrome,[i*.1,.67,2.155],[.035,.1,.025]);
- part(boxGeo,paintDark,[0,.4,0],[1.65,.09,2.4]);
+ // Lower bodywork and sill structure
+ part(boxGeo,paintDark,[0,.38,0],[1.96,.28,3.82]);part(boxGeo,paint,[0,.66,0],[2.12,.62,4.02]);
+ part(boxGeo,paint,[0,.91,-.04],[1.9,.27,3.58]);part(boxGeo,paintLight,[0,.98,1.28],[1.82,.18,1.18],[-.055,0,0]);part(boxGeo,paint,[0,.98,-1.42],[1.82,.19,.78],[.035,0,0]);
+ for(let side of [-1,1]){part(boxGeo,paint,[side*1.075,.72,0],[.09,.47,2.96]);part(boxGeo,paintDark,[side*1.105,.42,0],[.05,.16,2.48]);part(boxGeo,chrome,[side*1.126,.57,0],[.018,.025,2.25]);}
+ // Cabin, pillars, glass and roof
+ part(boxGeo,paint,[0,1.22,-.26],[1.68,.76,2.12]);let roof=part(boxGeo,paintLight,[0,1.61,-.38],[1.52,.12,1.5]);roof.rotation.z=-.012;
+ part(boxGeo,darkGlass,[0,1.24,.66],[1.48,.56,.075],[-.42,0,0]);part(boxGeo,darkGlass,[0,1.24,-1.14],[1.48,.54,.075],[.38,0,0]);
+ for(let side of [-1,1]){part(boxGeo,darkGlass,[side*.86,1.23,-.22],[.075,.5,1.42]);part(boxGeo,paintDark,[side*.895,1.25,-.26],[.035,.66,1.18]);part(boxGeo,paint,[side*.91,1.26,.55],[.09,.09,.35]);part(boxGeo,paint,[side*.91,1.26,-.72],[.09,.09,.42]);part(boxGeo,chrome,[side*.84,1.51,-.38],[.025,.05,.55]);}
+ // Hood creases and trunk lip
+ part(boxGeo,paintDark,[0,1.075,1.62],[1.36,.018,.025]);part(boxGeo,paintDark,[0,1.075,-1.55],[1.42,.018,.025]);for(let side of [-1,1])part(boxGeo,paintDark,[side*.58,1.07,1.34],[.025,.018,.58],[0,side*.07,0]);
+ // Bumpers, grille, slats and lights
+ part(boxGeo,chrome,[0,.52,2.06],[2.08,.16,.16]);part(boxGeo,paintDark,[0,.68,2.07],[1.55,.22,.07]);for(let i=-5;i<=5;i++)part(boxGeo,chrome,[i*.105,.68,2.115],[.025,.13,.018]);
+ part(boxGeo,chrome,[0,.52,-2.05],[2.06,.15,.15]);part(boxGeo,paintDark,[0,.69,-2.06],[1.34,.15,.055]);
+ const headMat=mat(0xfff1b0,.12,.1),fogMat=new THREE.MeshBasicMaterial({color:0xfff8cf});
+ for(let side of [-1,1]){part(boxGeo,headMat,[side*.69,.82,2.09],[.49,.23,.055]);part(boxGeo,fogMat,[side*.69,.73,2.12],[.28,.09,.025]);part(boxGeo,mat(0xe63d3a,.18,.15),[side*.72,.78,-2.09],[.43,.18,.055]);part(boxGeo,mat(0xff2836,.12,.1),[side*.72,.86,-2.12],[.18,.09,.025]);}
+ // Door seams, handles and mirrors
+ for(let side of [-1,1]){for(let z of [.5,-.58])part(boxGeo,paintDark,[side*1.087,1.02,z],[.018,.46,.018]);part(boxGeo,chrome,[side*1.13,.97,.1],[.38,.055,.09]);part(boxGeo,paint,[side*1.17,1.28,-.64],[.28,.16,.18]);part(boxGeo,darkGlass,[side*1.31,1.28,-.64],[.025,.12,.12]);}
+ part(cylGeo,chrome,[0,1.75,-.98],[.018,.42,.018],[0,0,.12]);
+ // Individual wheel assemblies with tires, alloy rims, spokes, hubs and brake discs
+ const wheels=[];for(let side of [-1,1])for(let axle of [-1,1]){let wg=new THREE.Group();wg.position.set(side*1.03,.43,axle*1.32);root.add(wg);const tire=cube(wg,cylGeo,rubber,[0,0,0],[.72,.34,.72],[0,0,Math.PI/2]);tire.castShadow=true;cube(wg,cylGeo,chrome,[side*.01,0,0],[.48,.355,.48],[0,0,Math.PI/2]);for(let i=0;i<5;i++){let spoke=cube(wg,boxGeo,chrome,[side*.02,0,0],[.025,.36,.09],[0,i*Math.PI/2.5,0]);spoke.rotation.x=i*Math.PI/2.5;}cube(wg,cylGeo,mat(0x4b4f50,.45,.65),[side*.02,0,0],[.18,.37,.18],[0,0,Math.PI/2]);cube(wg,cylGeo,paintDark,[side*.04,0,0],[.075,.38,.075],[0,0,Math.PI/2]);wheels.push(wg);parts.push(wg);}
  root.userData={parts,wheels,paint,player};return root;}
 function addCar(x,z,yaw,color,player=false){let root=buildCar(color,player);root.position.set(x,.1,z);root.rotation.y=yaw;scene.add(root);return root;}
 const player={root:addCar(0,0,0,0x14b9b0,true),speed:0,yaw:0,condition:100,alive:true,damageCooldown:0};
