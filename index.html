@@ -95,11 +95,28 @@ function updatePlayer(dt){if(!player.alive)return;let car=player.root;let thrott
  document.getElementById('speed').textContent=String(Math.round(Math.abs(player.speed)*3.6)).padStart(3,'0');document.getElementById('gear').textContent=player.speed<-.5?'R':player.speed>.5?Math.min(5,Math.floor(player.speed/6)+1):'N';document.getElementById('condition').textContent=Math.round(player.condition);document.getElementById('conditionMeter').style.width=player.condition+'%';document.getElementById('conditionMeter').style.background=player.condition<35?'#ff7049':'#7bf3b2';
 }
 function updateTraffic(dt){for(const t of traffic){if(!t.alive)continue;let wp=t.route[t.idx],target=new THREE.Vector3(wp[0],0,wp[1]),pos=t.root.position,delta=target.clone().sub(pos);if(delta.length()<2.4){t.idx=(t.idx+1)%t.route.length;wp=t.route[t.idx];delta.set(wp[0]-pos.x,0,wp[1]-pos.z);}let desired=Math.atan2(delta.x,delta.z);let angle=((desired-t.root.rotation.y+Math.PI*3)%(Math.PI*2))-Math.PI;t.root.rotation.y+=THREE.MathUtils.clamp(angle,-dt*1.7,dt*1.7);let f=new THREE.Vector3(Math.sin(t.root.rotation.y),0,Math.cos(t.root.rotation.y));t.root.position.addScaledVector(f,t.speed*dt);t.root.position.y=.1+Math.sin(elapsed*8+t.idx)*.018;
- if(player.alive&&started){let d=t.root.position.distanceTo(player.root.position);if(d<3.1&&Math.abs(player.speed)>3){t.alive=false;burstCar(t.root,new THREE.Vector3(Math.sin(player.yaw)*player.speed,0,Math.cos(player.yaw)*player.speed),850);burstCar(player.root,new THREE.Vector3(Math.sin(player.yaw)*player.speed,0,Math.cos(player.yaw)*player.speed));document.getElementById('trafficCount').textContent=String(Math.max(0,traffic.filter(q=>q.alive).length)).padStart(2,'0');return;}}
+ if(player.alive&&started){let d=t.root.position.distanceTo(player.root.position);if(d<3.1&&Math.abs(player.speed)>3){t.alive=false;const impactVelocity=new THREE.Vector3(Math.sin(player.yaw)*player.speed,0,Math.cos(player.yaw)*player.speed);cameraCrashTimer=1.35;cameraCrashTarget=t.root.position.clone().lerp(player.root.position,.5);cameraCrashVelocity=impactVelocity.clone().multiplyScalar(.12);burstCar(t.root,impactVelocity,850);burstCar(player.root,impactVelocity);document.getElementById('trafficCount').textContent=String(Math.max(0,traffic.filter(q=>q.alive).length)).padStart(2,'0');return;}}
  }}
 function updatePedestrians(dt){for(const p of pedestrianGroups){p.phase+=dt*(.45+Math.sin(p.phase)*.06);let a=p.angle+Math.sin(p.phase*.32)*.22;p.root.position.x=p.cx+Math.cos(a)*Math.sin(p.phase*.3)*1.3;p.root.position.z=p.cz+Math.sin(a)*Math.sin(p.phase*.3)*1.3;p.root.rotation.y=a+Math.PI/2;if(player.alive&&started&&Math.hypot(p.root.position.x-player.root.position.x,p.root.position.z-player.root.position.z)<1.8&&Math.abs(player.speed)>4){p.root.position.x+=Math.cos(a)*2;p.root.position.z+=Math.sin(a)*2;player.speed*=.78;showToast('NEAR MISS — WATCH THE SIDEWALK');}}}
 function updateDebris(dt){for(let i=debris.length-1;i>=0;i--){let o=debris[i];o.userData.life-=dt;if(o.userData.life<=0){scene.remove(o);debris.splice(i,1);continue;}let v=o.userData.v;v.y-=15*dt;o.position.addScaledVector(v,dt);o.rotation.x+=o.userData.spin.x*dt;o.rotation.y+=o.userData.spin.y*dt;o.rotation.z+=o.userData.spin.z*dt;if(o.position.y<o.scale.y*.5){o.position.y=o.scale.y*.5;if(v.y<0)v.y*=-.29;v.x*=.83;v.z*=.83;o.userData.spin.multiplyScalar(.89);}}if(debris.length>440){let rem=debris.splice(0,debris.length-440);for(let o of rem)scene.remove(o);}}
-function followCamera(dt){const target=player.alive?player.root.position:new THREE.Vector3(0,0,0);const yaw=player.alive?player.yaw:0;let desired=target.clone().add(new THREE.Vector3(-Math.sin(yaw)*12,6.1,-Math.cos(yaw)*12));camera.position.lerp(desired,1-Math.pow(.0015,dt));let look=target.clone().add(new THREE.Vector3(0,1.1,0)).add(new THREE.Vector3(Math.sin(yaw)*4,0,Math.cos(yaw)*4));camera.lookAt(look);}
+let cameraCrashTimer=0,cameraCrashTarget=null,cameraCrashVelocity=null;
+function followCamera(dt){
+ if(cameraCrashTimer>0){
+  cameraCrashTimer-=dt;
+  const target=cameraCrashTarget?.isVector3?cameraCrashTarget:new THREE.Vector3();
+  if(cameraCrashVelocity)target.addScaledVector(cameraCrashVelocity,dt);
+  const crashOffset=cameraCrashVelocity?cameraCrashVelocity.clone().multiplyScalar(-.7):new THREE.Vector3(0,0,0);
+  const desired=target.clone().add(crashOffset).add(new THREE.Vector3(0,5.2,0));
+  camera.position.lerp(desired,1-Math.pow(.018,dt));
+  camera.lookAt(target.clone().add(new THREE.Vector3(0,.8,0)));
+ }else{
+  const target=player.alive?player.root.position:new THREE.Vector3(0,0,0);const yaw=player.alive?player.yaw:0;
+  let desired=target.clone().add(new THREE.Vector3(-Math.sin(yaw)*12,6.1,-Math.cos(yaw)*12));
+  camera.position.lerp(desired,1-Math.pow(.0015,dt));
+  let look=target.clone().add(new THREE.Vector3(0,1.1,0)).add(new THREE.Vector3(Math.sin(yaw)*4,0,Math.cos(yaw)*4));
+  camera.lookAt(look);
+ }
+}
 function updateMap(){const x=THREE.MathUtils.clamp(player.root.position.x/360,-.5,.5)*100+58,z=THREE.MathUtils.clamp(player.root.position.z/360,-.5,.5)*52+34;document.getElementById('mapDot').setAttribute('cx',x);document.getElementById('mapDot').setAttribute('cy',z);let a=player.yaw;document.getElementById('mapDir').setAttribute('d',`M${x} ${z-6}l-3 6 3-1 3 1z`);document.getElementById('mapDir').setAttribute('transform',`rotate(${-a*57.3} ${x} ${z})`);}
 function animate(){requestAnimationFrame(animate);let dt=Math.min(clock.getDelta(),.04);elapsed+=dt;if(toastTimer>0&&(toastTimer-=dt)<=0)document.getElementById('toast').classList.remove('show');updatePlayer(dt);updateTraffic(dt);updatePedestrians(dt);updateDebris(dt);followCamera(dt);updateMap();renderer.render(scene,camera);}animate();
 addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight);renderer.setPixelRatio(Math.min(devicePixelRatio,1.7));});
