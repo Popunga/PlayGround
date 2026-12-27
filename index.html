@@ -42,78 +42,55 @@ const trunkMat=new three.MeshStandardMaterial({color:0x5a3d27}),leafMat=new thre
 // mountains in distance
 for(let i=0;i<40;i++){const a=i/40*Math.PI*2,r=410+Math.random()*40,x=Math.cos(a)*r,z=Math.sin(a)*r,h=55+Math.random()*45;const mountain=new three.Mesh(new three.ConeGeometry(45+Math.random()*25,h,5),new three.MeshStandardMaterial({color:0x73866a,roughness:1,flatShading:true}));mountain.position.set(x,terrainHeight(x,z)+h*.35,z);scene.add(mountain)}
 
-// car: low-slung, sculpted metallic sports coupe
+// Simple-shape red sports car: boxes, low-poly cone wedges and cylinders only.
 const wheels=[];
 const car=new three.Group();
-const paint=new three.MeshPhysicalMaterial({color:0xf05a13,metalness:.78,roughness:.2,clearcoat:1,clearcoatRoughness:.1});
-const carbon=new three.MeshStandardMaterial({color:0x111619,metalness:.48,roughness:.27});
-const rubber=new three.MeshStandardMaterial({color:0x17191a,roughness:.86});
-const alloy=new three.MeshStandardMaterial({color:0xc4cbd0,metalness:.94,roughness:.2});
-const darkMetal=new three.MeshStandardMaterial({color:0x343a3c,metalness:.82,roughness:.32});
-const glass=new three.MeshPhysicalMaterial({color:0x8eb3c3,metalness:.08,roughness:.12,transparent:true,opacity:.72,clearcoat:.9,clearcoatRoughness:.04,side:three.DoubleSide,depthWrite:false});
-const lamp=new three.MeshPhysicalMaterial({color:0xfff5d4,emissive:0xffd78a,emissiveIntensity:1.1,roughness:.15});
-const tailLamp=new three.MeshStandardMaterial({color:0xe21e18,emissive:0x8c0804,emissiveIntensity:1.1,metalness:.15,roughness:.25});
-function mesh(g,m,x,y,z,rx=0,ry=0,rz=0){const o=new three.Mesh(g,m);o.position.set(x,y,z);o.rotation.set(rx,ry,rz);o.castShadow=true;o.receiveShadow=true;car.add(o);return o}
-function panel(points,material){const g=new three.BufferGeometry();g.setAttribute('position',new three.Float32BufferAttribute(points.flat(),3));g.setIndex([0,1,2,0,2,3]);g.computeVertexNormals();const o=new three.Mesh(g,material);o.castShadow=true;o.receiveShadow=true;car.add(o);return o}
-// Continuous rounded shoulder/body shell; front is local -Z.
-const stations=[[-3.82,1.24,.69,1.12],[-3.58,1.48,.53,1.2],[-3.15,1.67,.48,1.34],[-2.55,1.76,.47,1.43],[-1.55,1.79,.47,1.43],[1.35,1.8,.48,1.41],[2.45,1.76,.5,1.38],[3.2,1.66,.53,1.29],[3.72,1.43,.64,1.12]];
-const ring=[[-.82,0],[-1,.16],[-1,.72],[-.87,1],[.87,1],[1,.72],[1,.16],[.82,0]],bodyPos=[],bodyIndex=[];
-for(const [z,w,low,high] of stations)for(const [sx,sy] of ring)bodyPos.push(sx*w,low+(high-low)*sy,z);
-for(let i=0;i<stations.length-1;i++)for(let j=0;j<ring.length;j++){const a=i*ring.length+j,b=i*ring.length+(j+1)%ring.length,c=(i+1)*ring.length+j,d=(i+1)*ring.length+(j+1)%ring.length;bodyIndex.push(a,c,b,b,c,d)}
-const bodyGeo=new three.BufferGeometry();bodyGeo.setAttribute('position',new three.Float32BufferAttribute(bodyPos,3));bodyGeo.setIndex(bodyIndex);bodyGeo.computeVertexNormals();mesh(bodyGeo,paint,0,0,0);
-// Dark carbon-fibre floor, splitter and sculpted side sills.
-mesh(new three.BoxGeometry(3.05,.2,6.35),carbon,0,.53,.03);
-mesh(new three.BoxGeometry(3.45,.12,.5),carbon,0,.48,-3.66);
-mesh(new three.BoxGeometry(3.48,.13,.48),carbon,0,.49,3.48);
+const paint=new three.MeshStandardMaterial({color:0xd71927,metalness:.32,roughness:.3});
+const dark=new three.MeshStandardMaterial({color:0x171b20,metalness:.28,roughness:.48});
+const glass=new three.MeshStandardMaterial({color:0x263b4a,metalness:.18,roughness:.22});
+const rubber=new three.MeshStandardMaterial({color:0x171819,roughness:.88});
+const alloy=new three.MeshStandardMaterial({color:0xbfc7ca,metalness:.78,roughness:.24});
+const headlight=new three.MeshStandardMaterial({color:0xfff0bd,emissive:0xffd36a,emissiveIntensity:.65});
+const taillight=new three.MeshStandardMaterial({color:0xff2020,emissive:0xc90000,emissiveIntensity:.7});
+function simpleShape(geometry,material,x,y,z,rx=0,ry=0,rz=0){const part=new three.Mesh(geometry,material);part.position.set(x,y,z);part.rotation.set(rx,ry,rz);part.castShadow=true;part.receiveShadow=true;car.add(part);return part}
+function box(material,x,y,z,sx,sy,sz,rx=0,ry=0,rz=0){return simpleShape(new three.BoxGeometry(sx,sy,sz),material,x,y,z,rx,ry,rz)}
+function cylinder(material,x,y,z,radius,length,rx=0,ry=0,rz=0,segments=12){return simpleShape(new three.CylinderGeometry(radius,radius,length,segments),material,x,y,z,rx,ry,rz)}
+// Broad, blocky lower chassis and raised hood/trunk establish a toy-like coupe silhouette.
+box(dark,0,.62,0,2.65,.3,5.9);
+box(paint,0,.88,.05,2.85,.57,5.8);
+box(paint,0,1.08,-1.92,2.62,.32,1.72);
+box(paint,0,1.03,2.12,2.5,.34,1.42);
+// Four-sided cone stretched into a blunt wedge nose, pointing toward local -Z.
+const nose=simpleShape(new three.ConeGeometry(1,.9,4,1),paint,0,1.02,-2.85,-Math.PI/2,0,0);
+nose.scale.set(1.28,1.45,.44);
+// Square dark cabin, red roof, and slanted windshield blocks.
+box(glass,0,1.63,.02,2.02,.83,2.12);
+box(paint,0,2.1,.04,2.1,.18,1.96);
+box(glass,0,1.72,-1.08,1.78,.54,.12,-.38);
+box(glass,0,1.72,1.13,1.78,.54,.12,.38);
 for(const side of [-1,1]){
- mesh(new three.BoxGeometry(.16,.2,4.85),carbon,side*1.68,.61,.05);
- mesh(new three.BoxGeometry(.12,.3,1.1),darkMetal,side*1.68,.68,-.05);
- // Door shut lines and side intake blades.
- const seamMat=new three.MeshStandardMaterial({color:0x7e2b12,metalness:.55,roughness:.42});
- mesh(new three.BoxGeometry(.018,.47,1.38),seamMat,side*1.785,1.02,.72);
- mesh(new three.BoxGeometry(.035,.26,.62),carbon,side*1.79,1.03,1.62);
- for(let i=0;i<3;i++)mesh(new three.BoxGeometry(.045,.035,.48),alloy,side*1.815,.96+i*.075,1.62);
- // Mirror stalks and aerodynamic mirrors.
- mesh(new three.BoxGeometry(.07,.22,.12),darkMetal,side*1.42,1.7,-1.05,-.18);
- mesh(new three.SphereGeometry(.2,12,8),paint,side*1.58,1.77,-1.12);
- mesh(new three.BoxGeometry(.13,.1,.19),glass,side*1.7,1.78,-1.13);
+ box(glass,side*1.025,1.69,.02,.1,.48,1.58);
+ box(paint,side*1.08,1.32,.02,.12,.12,1.65);
+ // Simple red side mirrors.
+ box(paint,side*1.32,1.55,-.9,.28,.16,.3);
 }
-// Panoramic cabin: raked glass, narrow pillars and a curved alloy-edged roof.
-panel([[-1.43,1.39,-1.48],[1.43,1.39,-1.48],[1.2,2.32,-.43],[-1.2,2.32,-.43]],glass);
-panel([[-1.2,2.32,-.43],[1.2,2.32,-.43],[1.31,2.29,.83],[-1.31,2.29,.83]],glass);
-panel([[-1.31,2.29,.83],[1.31,2.29,.83],[1.52,1.38,1.83],[-1.52,1.38,1.83]],glass);
+// Flat black grille, bumpers, square headlights and red tail lamps.
+box(dark,0,.8,-3.48,1.22,.3,.12);
+box(dark,0,.57,-3.42,2.9,.2,.32);
+box(dark,0,.57,3.12,2.9,.2,.3);
 for(const side of [-1,1]){
- mesh(new three.BoxGeometry(.1,.98,.12),carbon,side*1.24,1.85,-.43,-.12);
- mesh(new three.BoxGeometry(.11,.98,.12),carbon,side*1.36,1.83,.83,.12);
- mesh(new three.BoxGeometry(.09,.13,2.45),darkMetal,side*1.48,1.38,.12);
- mesh(new three.BoxGeometry(.08,.08,1.95),alloy,side*1.486,1.41,.08);
-}
-const roofShape=new three.Shape();roofShape.moveTo(-.9,-.68);roofShape.lineTo(.9,-.68);roofShape.quadraticCurveTo(1.12,-.68,1.12,-.46);roofShape.lineTo(1.12,.46);roofShape.quadraticCurveTo(1.12,.68,.9,.68);roofShape.lineTo(-.9,.68);roofShape.quadraticCurveTo(-1.12,.68,-1.12,.46);roofShape.lineTo(-1.12,-.46);roofShape.quadraticCurveTo(-1.12,-.68,-.9,-.68);roofShape.closePath();
-const roofGeo=new three.ExtrudeGeometry(roofShape,{depth:.14,bevelEnabled:true,bevelSegments:3,steps:1,bevelSize:.055,bevelThickness:.045});const roof=mesh(roofGeo,paint,0,2.3,.05,-Math.PI/2);roof.castShadow=true;
-// Front fascia, machined grille, LED headlights and rear light bar.
-mesh(new three.BoxGeometry(1.6,.36,.1),carbon,0,.92,-3.72);
-for(let i=-5;i<=5;i++)mesh(new three.BoxGeometry(.035,.27,.06),alloy,i*.12,.92,-3.79);
-for(const side of [-1,1]){
- panel([[side*.7,1.11,-3.57],[side*1.48,1.13,-3.45],[side*1.37,1.31,-3.43],[side*.78,1.31,-3.55]],lamp);
- mesh(new three.BoxGeometry(.56,.045,.13),alloy,side*1.09,1.36,-3.48);
- panel([[side*.82,1.39,3.49],[side*1.48,1.3,3.46],[side*1.47,1.17,3.51],[side*.83,1.22,3.55]],tailLamp);
- mesh(new three.BoxGeometry(.8,.055,.09),tailLamp,side*.94,1.34,3.48);
- // Brake rotors, multi-spoke forged wheels and low-profile performance tires.
- for(const z of [-2.28,2.22]){
-  const w=new three.Group();w.position.set(side*1.69,.79,z);
-  const tireMesh=new three.Mesh(new three.CylinderGeometry(.69,.69,.46,40,1),rubber);tireMesh.rotation.z=Math.PI/2;tireMesh.castShadow=true;tireMesh.receiveShadow=true;w.add(tireMesh);
-  const rotor=new three.Mesh(new three.CylinderGeometry(.49,.49,.045,32),darkMetal);rotor.rotation.z=Math.PI/2;rotor.position.x=side*.235;w.add(rotor);
-  const rim=new three.Mesh(new three.TorusGeometry(.45,.045,10,36),alloy);rim.rotation.y=Math.PI/2;rim.position.x=side*.255;w.add(rim);
-  for(let spoke=0;spoke<10;spoke++){const bar=new three.Mesh(new three.BoxGeometry(.07,.38,.085),alloy);bar.position.set(side*.265,.19,0);bar.rotation.x=spoke*Math.PI/5;w.add(bar)}
-  const hub=new three.Mesh(new three.CylinderGeometry(.14,.14,.1,20),darkMetal);hub.rotation.z=Math.PI/2;hub.position.x=side*.27;w.add(hub);
-  const caliper=new three.Mesh(new three.BoxGeometry(.12,.27,.17),tailLamp);caliper.position.set(side*.22,.25,.2);w.add(caliper);
-  car.add(w);wheels.push(w)
+ box(headlight,side*.91,1.08,-3.31,.56,.16,.12);
+ box(taillight,side*.91,1.08,3.0,.62,.17,.13);
+ box(dark,side*1.37,.71,.03,.16,.19,4.5);
+ // Cylindrical tires with simple silver hubs and center caps.
+ for(const z of [-1.92,1.92]){
+  const wheel=new three.Group();wheel.position.set(side*1.4,.57,z);
+  const tire=new three.Mesh(new three.CylinderGeometry(.55,.55,.38,12),rubber);tire.rotation.z=Math.PI/2;tire.castShadow=true;tire.receiveShadow=true;wheel.add(tire);
+  const rim=new three.Mesh(new three.CylinderGeometry(.31,.31,.405,10),alloy);rim.rotation.z=Math.PI/2;rim.position.x=side*.015;wheel.add(rim);
+  const hub=new three.Mesh(new three.CylinderGeometry(.12,.12,.42,8),dark);hub.rotation.z=Math.PI/2;hub.position.x=side*.02;wheel.add(hub);
+  car.add(wheel);wheels.push(wheel);
  }
 }
-// Rear diffuser, paired brushed-metal exhausts and a subtle integrated lip.
-for(const x of [-.9,-.55,.55,.9])mesh(new three.BoxGeometry(.055,.24,.52),darkMetal,x,.58,3.53);
-for(const x of [-1.05,1.05]){const exhaust=mesh(new three.CylinderGeometry(.13,.13,.18,20),alloy,x,.63,3.72,Math.PI/2);mesh(new three.CylinderGeometry(.085,.085,.185,16),carbon,x,.63,3.73,Math.PI/2)}
-mesh(new three.BoxGeometry(2.8,.08,.25),carbon,0,1.32,3.45);
 scene.add(car);car.position.set(0,.02,25);car.rotation.y=0;
 
 
@@ -133,7 +110,7 @@ document.getElementById('play').onclick=()=>{started=true;startTime=performance.
 const map=document.getElementById('map'),ctx=map.getContext('2d');
 function drawMap(){ctx.clearRect(0,0,150,150);ctx.fillStyle='rgba(30,65,54,.5)';ctx.fillRect(0,0,150,150);ctx.strokeStyle='rgba(255,255,255,.18)';ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(75,0);ctx.lineTo(75,150);ctx.moveTo(0,75);ctx.lineTo(150,75);ctx.stroke();ctx.save();ctx.translate(75+car.position.x/400*150,75+car.position.z/400*150);ctx.rotate(-heading);ctx.fillStyle='#ffb52d';ctx.beginPath();ctx.moveTo(0,-7);ctx.lineTo(5,6);ctx.lineTo(-5,6);ctx.closePath();ctx.fill();ctx.restore()}
 
-let last=performance.now();function animate(now){requestAnimationFrame(animate);const dt=Math.min((now-last)/1000,.05);last=now;if(started){const throttle=(keys.ArrowUp||keys.w||keys.W)?1:(keys.ArrowDown||keys.s||keys.S)?-1:0;let steer=joystickX;if(!steer){steer=(keys.ArrowRight||keys.d||keys.D)?1:(keys.ArrowLeft||keys.a||keys.A)?-1:0}speed+=throttle*18*dt;speed*=Math.pow(.985,dt*60);if(keys.ArrowDown||keys.s||keys.S)speed*=Math.pow(.82,dt*60);speed=Math.max(-10,Math.min(speed,31));if(Math.abs(speed)>1)heading-=steer*1.7*dt*(speed>=0?1:-1)*Math.min(Math.abs(speed)/8,1);car.rotation.y=heading;car.position.x-=Math.sin(heading)*speed*dt;car.position.z-=Math.cos(heading)*speed*dt;car.position.x=Math.max(-420,Math.min(420,car.position.x));car.position.z=Math.max(-420,Math.min(420,car.position.z));car.position.y=terrainHeight(car.position.x,car.position.z)+.9;for(const w of wheels)w.rotation.x-=speed*dt/0.72;document.getElementById('speed').textContent=Math.round(Math.abs(speed)*3.6)}else{car.position.y=terrainHeight(car.position.x,car.position.z)+.9}
+let last=performance.now();function animate(now){requestAnimationFrame(animate);const dt=Math.min((now-last)/1000,.05);last=now;if(started){const throttle=(keys.ArrowUp||keys.w||keys.W)?1:(keys.ArrowDown||keys.s||keys.S)?-1:0;let steer=joystickX;if(!steer){steer=(keys.ArrowRight||keys.d||keys.D)?1:(keys.ArrowLeft||keys.a||keys.A)?-1:0}speed+=throttle*18*dt;speed*=Math.pow(.985,dt*60);if(keys.ArrowDown||keys.s||keys.S)speed*=Math.pow(.82,dt*60);speed=Math.max(-10,Math.min(speed,31));if(Math.abs(speed)>1)heading-=steer*1.7*dt*(speed>=0?1:-1)*Math.min(Math.abs(speed)/8,1);car.rotation.y=heading;car.position.x-=Math.sin(heading)*speed*dt;car.position.z-=Math.cos(heading)*speed*dt;car.position.x=Math.max(-420,Math.min(420,car.position.x));car.position.z=Math.max(-420,Math.min(420,car.position.z));car.position.y=terrainHeight(car.position.x,car.position.z)+.02;for(const w of wheels)w.rotation.x-=speed*dt/0.72;document.getElementById('speed').textContent=Math.round(Math.abs(speed)*3.6)}else{car.position.y=terrainHeight(car.position.x,car.position.z)+.02}
 const angle=heading+Math.PI+cameraYaw;const distance=17*Math.cos(cameraPitch),height=9+distance*Math.sin(cameraPitch*.7);const camTarget=new three.Vector3(car.position.x-Math.sin(angle)*distance,car.position.y+height,car.position.z-Math.cos(angle)*distance);camera.position.lerp(camTarget,.09);camera.lookAt(car.position.x,car.position.y+2,car.position.z);drawMap();renderer.render(scene,camera)}
 function format(ms){const s=ms/1000,m=Math.floor(s/60),sec=(s%60).toFixed(1).padStart(4,'0');return m+':'+sec}requestAnimationFrame(animate);
 </script>
