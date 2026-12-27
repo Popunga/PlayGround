@@ -1,0 +1,211 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover"
+    />
+    <meta name="theme-color" content="#1b2238" />
+    <meta
+      name="description"
+      content="Chroma Coast — a golden-hour 3D free-roam driving game with touch joystick, gas and brake pedals, and 56 metallic NPC cruisers."
+    />
+    <title>Chroma Coast — Free Roam Driving</title>
+    <link
+      rel="icon"
+      href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%23ffc45a'/%3E%3Cstop offset='1' stop-color='%23ff5a3c'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='64' height='64' rx='16' fill='%23121a2c'/%3E%3Ccircle cx='32' cy='32' r='19' fill='none' stroke='url(%23g)' stroke-width='7'/%3E%3Ccircle cx='32' cy='32' r='5' fill='%23fff3df'/%3E%3C/svg%3E"
+    />
+    <script type="module" crossorigin src="./assets/index-DgG0mGpy.js"></script>
+    <link rel="stylesheet" crossorigin href="./assets/index-wanNr9BR.css">
+  </head>
+  <body>
+    <div id="app">
+      <canvas id="scene" aria-label="Chroma Coast 3D driving game"></canvas>
+      <div id="vignette" aria-hidden="true"></div>
+
+      <!-- ============================== HUD ============================== -->
+      <div id="hud" class="hud" aria-live="off">
+        <header class="hud-topleft">
+          <div class="brand">
+            <div class="brand-title">CHROMA <span>COAST</span></div>
+            <div class="brand-sub">FREE ROAM · GOLDEN HOUR</div>
+          </div>
+          <div class="stats glass" role="group" aria-label="Run statistics">
+            <div class="stat">
+              <span class="stat-label">GATES</span>
+              <span class="stat-value"><b id="gate-count">0</b><i>/10</i></span>
+            </div>
+            <div class="stat">
+              <span class="stat-label">TIME</span>
+              <span class="stat-value" id="timer">00:00</span>
+            </div>
+            <div class="stat">
+              <span class="stat-label">TOP SPEED</span>
+              <span class="stat-value"><b id="top-speed">0</b><i>KM/H</i></span>
+            </div>
+          </div>
+          <div id="nearest" class="nearest glass">
+            <span class="nearest-dot" aria-hidden="true"></span>
+            <span class="nearest-label">NEXT GATE</span>
+            <b id="nearest-name">—</b>
+            <i id="nearest-dist">—</i>
+          </div>
+        </header>
+
+        <div class="hud-topright">
+          <div class="top-actions">
+            <button id="sound-btn" class="icon-btn glass" aria-label="Toggle sound" title="Sound (M)">
+              <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true">
+                <path d="M4 9.5h3.2L12 5.6v12.8L7.2 14.5H4z" fill="currentColor" />
+                <path class="sound-wave" d="M15 8.6c1.5 1.4 1.5 5.4 0 6.8M17.6 6.2c3 2.7 3 8.9 0 11.6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" />
+                <path class="sound-slash" d="M15.2 9.2l5.4 5.6M20.6 9.2l-5.4 5.6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" />
+              </svg>
+            </button>
+            <button id="help-btn" class="icon-btn glass" aria-label="How to play" title="How to play">
+              <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true">
+                <path d="M8.6 9.1a3.5 3.5 0 116 2.2c-1.2.9-2.1 1.5-2.1 3" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" />
+                <circle cx="12.4" cy="17.8" r="1.35" fill="currentColor" />
+              </svg>
+            </button>
+            <button id="fleet-btn" class="chip glass" aria-label="View the 56-car NPC fleet" title="The 56-car fleet">
+              FLEET <b>56</b>
+            </button>
+          </div>
+          <div class="minimap-wrap glass">
+            <canvas id="minimap" width="360" height="360" aria-label="Map of Chroma Coast"></canvas>
+          </div>
+          <button id="reset-btn" class="reset-btn glass" title="Reset car to Coastal Boulevard (R)">
+            <svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true">
+              <path d="M5 8.2A8 8 0 1112 20a8 8 0 01-6.7-3.6" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" />
+              <path d="M4.6 4.4v4.2h4.2" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" />
+            </svg>
+            RESET CAR
+          </button>
+        </div>
+
+        <div id="toast" class="toast" role="status"></div>
+
+        <div class="hud-bottom">
+          <div class="joystick-wrap">
+            <div class="control-label">STEER</div>
+            <div id="joystick" class="joystick" aria-label="Steering joystick">
+              <span class="joy-ring"></span>
+              <span class="joy-arrow joy-arrow-l">‹</span>
+              <span class="joy-arrow joy-arrow-r">›</span>
+              <div id="joystick-knob" class="joystick-knob"></div>
+            </div>
+          </div>
+
+          <div class="speedo glass" aria-label="Speedometer">
+            <div class="speed-main">
+              <span id="speed-value">0</span>
+              <span class="speed-unit">KM/H</span>
+            </div>
+            <div class="speed-bar"><i id="speed-fill"></i></div>
+            <div class="speed-meta">
+              <span class="gear" id="gear">N</span>
+              <span class="surface" id="surface">ASPHALT</span>
+            </div>
+          </div>
+
+          <div class="pedals">
+            <button id="gas" class="pedal pedal-gas" aria-label="Gas pedal">
+              <span class="pedal-main">GAS</span>
+              <span class="pedal-sub">HOLD TO ACCELERATE</span>
+            </button>
+            <button id="brake" class="pedal pedal-brake" aria-label="Brake and reverse pedal">
+              <span class="pedal-main">BRAKE</span>
+              <span class="pedal-sub">HOLD AT REST TO REVERSE</span>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- ============================ Fleet panel ============================ -->
+      <aside id="fleet-panel" class="fleet-panel glass" aria-label="The 56-car fleet" aria-hidden="true">
+        <div class="panel-head">
+          <div>
+            <div class="panel-kicker">NPC TRAFFIC</div>
+            <h2 class="panel-title">THE 56-CAR FLEET</h2>
+          </div>
+          <button id="fleet-close" class="icon-btn dark" aria-label="Close fleet list">✕</button>
+        </div>
+        <p class="panel-copy">
+          Every traffic cruiser on Chroma Coast wears a different metallic clearcoat. Spot all 56 shades as you
+          explore the coast.
+        </p>
+        <div id="fleet-grid" class="fleet-grid"></div>
+      </aside>
+      <div id="drawer-scrim" class="scrim hidden"></div>
+
+      <!-- ============================ Help modal ============================ -->
+      <div id="help-modal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="help-title">
+        <div class="modal-card glass">
+          <div class="panel-kicker">DRIVER BRIEFING</div>
+          <h2 id="help-title" class="modal-title">HOW TO CRUISE</h2>
+          <div class="help-grid">
+            <div class="help-item">
+              <div class="help-icon">🕹️</div>
+              <h3>Steer</h3>
+              <p>Drag the left joystick (or use <kbd>A</kbd> / <kbd>D</kbd>). Ease into corners — the hero car has a loose rear end.</p>
+            </div>
+            <div class="help-item">
+              <div class="help-icon">⛽</div>
+              <h3>Gas &amp; Brake</h3>
+              <p>Hold <b>GAS</b> to accelerate. Hold <b>BRAKE</b> to slow down; keep holding while stopped to shift into reverse.</p>
+            </div>
+            <div class="help-item">
+              <div class="help-icon">💨</div>
+              <h3>Drift</h3>
+              <p>Tap <kbd>SPACE</kbd> for the handbrake to kick the tail out, then catch it with opposite lock for smoky drifts.</p>
+            </div>
+            <div class="help-item">
+              <div class="help-icon">💠</div>
+              <h3>Clear all 10 Gates</h3>
+              <p>Drive through the glowing rings. The elevated Stunt Lot gate needs a jump — hit the amber ramp behind it.</p>
+            </div>
+            <div class="help-item">
+              <div class="help-icon">🏖️</div>
+              <h3>Explore</h3>
+              <p>Beach, pier, park, plaza and skyline are all open. Follow the NPC traffic along the boulevard or wander the grid.</p>
+            </div>
+            <div class="help-item keys-item">
+              <div class="help-icon">⌨️</div>
+              <h3>Keyboard</h3>
+              <p><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> drive · <kbd>Space</kbd> handbrake · <kbd>R</kbd> reset · <kbd>M</kbd> mute · <kbd>C</kbd> camera</p>
+            </div>
+          </div>
+          <button id="help-close" class="btn btn-primary">LET'S DRIVE</button>
+        </div>
+      </div>
+
+      <!-- ============================= Win modal ============================= -->
+      <div id="win-modal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="win-title">
+        <div class="modal-card win-card glass">
+          <div class="win-badge">ALL 10 GATES CLEARED</div>
+          <h2 id="win-title" class="win-title">COAST MASTERED</h2>
+          <p class="win-copy">The whole shoreline is yours. The fleet is still out there cruising in all 56 shades.</p>
+          <div class="win-stats">
+            <div><span>TOTAL TIME</span><b id="win-time">00:00</b></div>
+            <div><span>TOP SPEED</span><b><span id="win-speed">0</span><i>KM/H</i></b></div>
+            <div><span>GATES</span><b>10<i>/10</i></b></div>
+          </div>
+          <div class="win-actions">
+            <button id="win-cruise" class="btn btn-primary">KEEP CRUISING</button>
+            <button id="win-again" class="btn btn-ghost">DRIVE AGAIN</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- ============================ Loading overlay ============================ -->
+      <div id="loading" class="loading">
+        <div class="loading-inner">
+          <div class="loading-ring"></div>
+          <div class="loading-title">CHROMA <span>COAST</span></div>
+          <div class="loading-sub" id="loading-sub">WARMING UP THE GOLDEN HOUR…</div>
+        </div>
+      </div>
+    </div>
+  </body>
+</html>

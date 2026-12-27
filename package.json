@@ -1,0 +1,21 @@
+{
+  "name": "chroma-coast",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Chroma Coast — a 3D physics-based free-roam driving game with joystick, gas and brake controls and 56 uniquely painted metallic NPC cars.",
+  "scripts": {
+    "dev": "vite --host 0.0.0.0 --port 3000",
+    "build": "vite build --base ./",
+    "preview": "vite preview --host 0.0.0.0 --port 3000"
+  },
+  "dependencies": {
+    "@fontsource/bebas-neue": "^5.2.5",
+    "@fontsource/space-grotesk": "^5.2.5",
+    "cannon-es": "^0.20.0",
+    "three": "^0.188.0"
+  },
+  "devDependencies": {
+    "vite": "^7.3.6"
+  }
+}
